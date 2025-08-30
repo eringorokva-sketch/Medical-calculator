@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>სამედიცინო კალკულატორები</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      color: #222;
+    }
+    header {
+      background: #006d77;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    h2 {
+      margin-top: 0;
+      color: #006d77;
+    }
+    label {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+    input {
+      width: 100%;
+      padding: 0.6rem;
+      margin-top: 0.2rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .btns {
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #006d77;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.ghost {
+      background: #ddd;
+      color: #222;
+    }
+    .result {
+      margin-top: 1rem;
+      padding: 0.6rem;
+      background: #f0fdfa;
+      border-left: 4px solid #006d77;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .note {
+      margin-top: 0.6rem;
+      padding: 0.6rem;
+      font-size: 0.9rem;
+      background: #fff8e1;
+      border-left: 4px solid #f59e0b;
+      border-radius: 6px;
+    }
+    footer {
+      text-align: center;
+      color: #555;
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>სამედიცინო კალკულატორები</h1>
+    <p style="margin:0;font-size:0.9rem">⚠️ დამხმარე ხელსაწყო — სავალდებულოა შედეგების გადამოწმება კლინიკურ პროტოკოლებთან</p>
+  </header>
+
+  <div class="container">
+    <div class="card" id="bicarb-card">
+      <h2>სოდა ბუფერი</h2>
+      <p>ფორმულა: წონა × BE(act) × 2 × 0.3</p>
+      <label>პაციენტის წონა (კგ)<input id="bicarb-weight" type="number"></label>
+      <label>BE(act)<input id="bicarb-be" type="number"></label>
+      <div class="btns">
+        <button onclick="calcBicarb()">გამოთვლა</button>
+        <button class="ghost" onclick="resetCard('bicarb-card')">გასუფთავება</button>
+      </div>
+      <div id="bicarb-result" class="result">შედეგი: —</div>
+    </div>
+
+    <div class="card" id="potassium-card">
+      <h2>კალიუმის გადასხმა</h2>
+      <p>ფორმულა: წონა × 1.74 ÷ კალიუმის მაჩვენებელი</p>
+      <label>პაციენტის წონა (კგ)<input id="k-weight" type="number"></label>
+      <label>კალიუმის მაჩვენებელი<input id="k-level" type="number"></label>
+      <div class="btns">
+        <button onclick="calcPotassium()">გამოთვლა</button>
+        <button class="ghost" onclick="resetCard('potassium-card')">გასუფთავება</button>
+      </div>
+      <div id="potassium-result" class="result">შედეგი: —</div>
+      <div class="note">⚠️ რეკომენდაცია: ნელა გადასხმა</div>
+    </div>
+
+    <div class="card" id="kcoef-card">
+      <h2>K კოეფიციენტი</h2>
+      <p>ფორმულა: მედიკამენტის mg × 1000 ÷ ხსნარის მლ</p>
+      <label>მედიკამენტის რაოდენობა (mg)<input id="kcoef-mg" type="number"></label>
+      <label>ხსნარის რაოდენობა (მლ)<input id="kcoef-vol" type="number"></label>
+      <div class="btns">
+        <button onclick="calcKcoef()">გამოთვლა</button>
+        <button class="ghost" onclick="resetCard('kcoef-card')">გასუფთავება</button>
+      </div>
+      <div id="kcoef-result" class="result">შედეგი: —</div>
+    </div>
+
+    <div class="card" id="solu-card">
+      <h2>სოლუმედროლი</h2>
+      <p>ფორმულა: 30 mg/kg — გადასხმა 15 წუთში</p>
+      <label>პაციენტის წონა (კგ)<input id="solu-weight" type="number"></label>
+      <div class="btns">
+        <button onclick="calcSolu()">გამოთვლა</button>
+        <button class="ghost" onclick="resetCard('solu-card')">გასუფთავება</button>
+      </div>
+      <div id="solu-result" class="result">შედეგი: —</div>
+      <div class="note">რეკომენდაცია: პამპი 200მლ/სთ — გადასხმა უნდა დასრულდეს 15 წუთში</div>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 სამედიცინო კალკულატორები
+  </footer>
+
+  <script>
+    function fmt(n){
+      if(isNaN(n) || !isFinite(n)) return "—";
+      return n.toFixed(2);
+    }
+    function setResult(id, val, unit=""){
+      document.getElementById(id).textContent = `შედეგი: ${fmt(val)} ${unit}`;
+    }
+    function resetCard(id){
+      document.getElementById(id).querySelectorAll('input').forEach(i=>i.value="");
+      document.getElementById(id).querySelector('.result').textContent="შედეგი: —";
+    }
+    function calcBicarb(){
+      const w = parseFloat(document.getElementById('bicarb-weight').value);
+      const be = parseFloat(document.getElementById('bicarb-be').value);
+      if(isNaN(w)||isNaN(be)) return;
+      setResult('bicarb-result', w*be*2*0.3);
+    }
+    function calcPotassium(){
+      const w = parseFloat(document.getElementById('k-weight').value);
+      const lvl = parseFloat(document.getElementById('k-level').value);
+      if(isNaN(w)||isNaN(lvl)||lvl===0) return;
+      setResult('potassium-result', (w*1.74)/lvl);
+    }
+    function calcKcoef(){
+      const mg = parseFloat(document.getElementById('kcoef-mg').value);
+      const vol = parseFloat(document.getElementById('kcoef-vol').value);
+      if(isNaN(mg)||isNaN(vol)||vol===0) return;
+      setResult('kcoef-result', (mg*1000)/vol);
+    }
+    function calcSolu(){
+      const w = parseFloat(document.getElementById('solu-weight').value);
+      if(isNaN(w)) return;
+      setResult('solu-result', 30*w, 'mg');
+    }
+  </script>
+</body>
+</html>
